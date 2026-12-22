@@ -1,0 +1,47 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "r": {
+      "$room": {
+        ".read": "auth != null && $room.matches(/^[a-z][a-z0-9]{0,15}$/)",
+        "p": {
+          "$uid": {
+            ".write": "auth != null && $room.matches(/^[a-z][a-z0-9]{0,15}$/) && (auth.uid === $uid || (!newData.exists() && data.child('t').val() < now - 60000))",
+            ".validate": "newData.hasChildren(['n','h','s','k','d','t'])",
+            "n": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10" },
+            "h": { ".validate": "newData.isString() && newData.val().matches(/^(haejin|yunseul|manseok)$/)" },
+            "s": { ".validate": "newData.isString() && newData.val().length <= 160" },
+            "k": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000" },
+            "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000" },
+            "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "$o": { ".validate": false }
+          }
+        },
+        "e": {
+          ".indexOn": ["t"],
+          "$id": {
+            ".write": "auth != null && root.child('r/' + $room + '/p/' + auth.uid).exists() && ((!data.exists() && newData.child('f').val() === auth.uid) || (data.exists() && !newData.exists() && (data.child('f').val() === auth.uid || data.child('t').val() < now - 30000)))",
+            ".validate": "newData.hasChildren(['f','k','t'])",
+            "f": { ".validate": "newData.val() === auth.uid" },
+            "k": { ".validate": "newData.isString() && newData.val().length <= 2" },
+            "to": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "v": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "t": { ".validate": "newData.isNumber() && newData.val() <= now && newData.val() > now - 10000" },
+            "$o": { ".validate": false }
+          }
+        },
+        "c": {
+          "$k": {
+            ".write": "auth != null && root.child('r/' + $room + '/p/' + auth.uid).exists() && $k.matches(/^[0-9][0-9]?$/)",
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          }
+        },
+        "b": {
+          ".write": "auth != null && root.child('r/' + $room + '/p/' + auth.uid).exists() && newData.exists() && (!data.exists() || newData.child('n').val() > data.child('n').val())",
+          ".validate": "newData.hasChildren(['n','u']) && newData.child('n').isNumber() && newData.child('n').val() <= now / 60000 + 1 && newData.child('u').val() === auth.uid"
+        }
+      }
+    }
+  }
+}

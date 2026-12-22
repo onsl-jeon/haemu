@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>해무항</title>
+<meta name="description" content="안개 낀 가상의 항구도시에서 함께 겨루는 3차원 브라우저 게임. 주소만 열면 바로 들어올 수 있습니다.">
+<meta property="og:title" content="해무항">
+<meta property="og:description" content="주소만 열면 바로 함께 하는 3차원 항구도시 액션 게임">
+<meta property="og:type" content="website">
+<meta name="claude:search" content="해무항은 안개 낀 가상의 한국 항구도시 해무시를 무대로 한 3차원 오픈월드 액션 게임입니다. 세 인물 가운데 하나를 골라 걷고 뛰고 차를 몰며, 주먹질과 사격, 무기 매매, 경찰 추적, 다섯 가지 의뢰를 즐깁니다. 컴퓨터는 키보드와 마우스, 휴대폰은 화면 단추로 조작합니다. Third-person open world action browser game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--teal:#0f5c63;--deep:#0a3339;--org:#d95b1a;--sail:#f3f1ea;--ink:#10282b;color-scheme:light;--d:"Black Han Sans","Do Hyeon",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:#fff;font:16px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#gl,#gl canvas{position:fixed;inset:0;display:block}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#load{position:fixed;inset:0;z-index:50;background:var(--teal);display:grid;place-content:center;gap:14px;justify-items:start;padding:32px;transition:opacity .6s}
+#load.off{opacity:0;pointer-events:none}
+#load b{font:400 clamp(56px,12vw,120px)/1 var(--d)}
+#load u{display:block;width:min(420px,76vw);height:8px;background:#0a3f45}#load i{display:block;height:100%;width:3%;background:var(--org);transition:width .4s}
+#load p{max-width:34em}
+</style>
+</head>
+<body>
+<div id="load"><b>해무항</b><u><i></i></u><p>안개를 걷는 중</p></div>
+<div id="gl"></div>
+
+<style>
+#title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:space-between;padding:max(28px,env(safe-area-inset-top)) max(4vw,20px) max(28px,env(safe-area-inset-bottom));background:linear-gradient(90deg,rgba(10,51,57,.82),rgba(10,51,57,.38) 42%,transparent 62%)}
+#title h1{font:400 clamp(60px,min(12vw,17vh),150px)/.9 var(--d);color:var(--sail)}
+#title h1+p{font-size:clamp(16px,1.6vw,20px);max-width:22em;margin-top:14px}
+.hero{max-width:430px}.hero h2{font:400 44px/1 var(--d)}.hero p{margin:6px 0 9px}.go h2{flex:1 1 auto;align-self:center}
+#hs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:12px}#hs span{font-size:14px}#hs b{display:block;height:6px;background:rgba(255,255,255,.25);margin-top:4px}#hs i{display:block;height:100%;background:var(--org)}
+.go{display:flex;gap:8px;flex-wrap:wrap}.go button{min-height:44px;padding:0 20px;background:var(--sail);color:var(--ink);font-weight:700}.go button.m{background:var(--org);color:#fff;font-size:19px;padding:0 30px}.go button:hover{filter:brightness(1.1)}
+@media (max-width:700px){#title{background:linear-gradient(180deg,rgba(10,51,57,.72),transparent 34%,transparent 48%,rgba(10,51,57,.9) 76%)}.hero h2{font-size:36px}.hero p{min-height:0}}
+@media (max-height:480px){#title h1{font-size:64px}#title h1+p{display:none}.hero p{min-height:0;margin:4px 0 8px}#hs{margin-bottom:10px}.hero h2{font-size:30px}.go button{min-height:46px}}
+#title{overflow-y:auto;touch-action:pan-y;gap:18px}#title input{-webkit-user-select:text;user-select:text;touch-action:manipulation}
+#mode{margin-top:12px}#jbox{background:var(--sail);color:var(--ink);padding:11px 16px 6px}#jbox h3{font:400 26px/1.15 var(--d)}.f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:5px 0 9px}.f label{font-size:14px;font-weight:700}.f input{display:block;width:100%;height:46px;margin-top:3px;padding:0 11px;border:2px solid #9db4b4;background:#fff;color:var(--ink);font:500 16px "IBM Plex Sans KR",sans-serif;border-radius:0}.f input:focus{outline:3px solid var(--org);outline-offset:0;border-color:var(--org)}
+#mode button{min-height:48px;padding:0 20px;font-weight:700;background:rgba(243,241,234,.18);border:2px solid rgba(255,255,255,.6)}#mode .m{width:100%;background:var(--org);color:#fff;border:0;font-size:19px;min-height:54px}#mode button:disabled{opacity:.6}#jerr{min-height:1.5em;margin:6px 0 0;font-size:15px;color:#9a340c}.solo{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hero .warn{font-size:14px;margin:9px 0 0}
+@media (max-height:560px){#title{flex-direction:row;align-items:flex-start;gap:4vw}.hero{max-width:none;flex:1}#title>div:first-child{flex:none}.hero h2{font-size:26px!important}#hs{margin-bottom:8px!important}#mode{margin-top:8px}#jbox{padding:9px 12px 6px}#jbox h3{font-size:21px}}
+</style>
+<main id="title" hidden>
+  <div><h1>해무항</h1><p>안개 낀 항구도시 해무시. 주먹 하나로 시작해 도시의 주인이 되십시오.</p></div>
+  <div class="hero"><div class="go"><h2 id="hn"></h2><button id="prev" aria-label="이전 인물">이전</button><button id="next" aria-label="다음 인물">다음</button></div><p id="hd"></p><div id="hs"></div>
+    <div id="mode" hidden><section id="jbox"><h3 id="jh">함께 하기</h3><div class="f"><label>별명<input id="nick" maxlength="10" autocomplete="off" spellcheck="false" placeholder="10자까지"></label><label>방 이름 (비우면 광장)<input id="rname" maxlength="12" autocomplete="off" spellcheck="false" placeholder="친구끼리만 모일 때"></label></div><button id="join" class="m">입장하기</button><p id="jerr" role="status"></p></section>
+    <section class="solo"><button id="start">혼자 새로 시작</button><button id="cont" hidden>혼자 이어서 하기</button></section></div>
+    <p class="warn">총격과 주먹다짐 표현이 있습니다. 별명에 실명이나 연락처를 쓰지 마십시오.</p></div>
+</main>
+
+<style>
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;text-shadow:0 1px 3px rgba(0,20,24,.75)}
+#hud>*{position:absolute}
+#nav{left:max(18px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));width:200px}
+#mini{display:block;width:200px;height:200px;border-radius:50% 50% 50% 8px;border:4px solid var(--sail);background:#2b7280}
+#nav div{background:rgba(10,51,57,.72);padding:3px 9px;display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:14px}#zone{font-weight:700}
+#stat{right:max(20px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));text-align:right}
+#won{font:400 32px/1 var(--d);font-variant-numeric:tabular-nums}
+#alert{margin-top:10px;font-size:14px;opacity:.75}#alert.hot{opacity:1}#alert.bump{animation:bp .5s}@keyframes bp{40%{transform:scale(1.18)}}
+#heat{display:flex;justify-content:flex-end;align-items:flex-end}#heat svg{width:30px;height:24px;fill:rgba(255,255,255,.28)}#heat svg.on{fill:#ff7a2e}
+#life{left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(340px,44vw);display:grid;gap:5px}
+#life div{height:7px;background:rgba(6,30,34,.55)}#life #hp{height:13px}#life i{display:block;height:100%;background:var(--sail)}#hp i{background:#e4572a}#hp.low i{animation:lo .5s infinite alternate}@keyframes lo{to{background:#ffd0bd}}#ar i{background:#5fb7c4}
+#arm{right:max(20px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));text-align:right;display:grid;justify-items:end}
+#gi{width:180px;height:74px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}#gn{font-weight:700}#arm p{font:400 40px/1 var(--d);font-variant-numeric:tabular-nums}#rs{font:500 18px "IBM Plex Sans KR",sans-serif;margin-left:5px}
+#goal{left:max(18px,env(safe-area-inset-left));top:276px;max-width:260px;border-top:4px solid var(--org);padding:8px 14px 9px;background:rgba(10,51,57,.72)}#gt{font:400 23px/1.1 var(--d)}#gs{line-height:1.35;margin-top:3px}#gc{font-size:15px;color:#ffc9a8;white-space:pre}
+#toast{left:50%;top:14%;transform:translateX(-50%);display:grid;gap:5px;justify-items:center;width:min(560px,56vw)}#toast li{background:rgba(10,51,57,.88);padding:7px 14px;text-align:center;animation:in .25s;text-shadow:none}#toast .out{opacity:0;transition:opacity .4s}@keyframes in{from{transform:translateY(-8px);opacity:0}}
+#sms{right:max(20px,env(safe-area-inset-right));top:128px;width:min(330px,74vw);background:var(--sail);color:var(--ink);padding:14px 16px;border-radius:14px 14px 2px 14px;text-shadow:none;transform:translateX(120%);transition:transform .35s;visibility:hidden}#sms.on{transform:none;visibility:visible}#sms b{color:var(--teal)}
+#prompt{left:50%;bottom:92px;transform:translateX(-50%);background:var(--sail);color:var(--ink);font-weight:700;padding:8px 16px;opacity:0;text-shadow:none;white-space:nowrap}#prompt.on{opacity:1}kbd{font:700 15px "IBM Plex Sans KR",sans-serif;background:var(--teal);color:#fff;padding:3px 9px;margin-right:9px}
+#cross{left:50%;top:50%;width:0;height:0}#cross::before{content:"";position:absolute;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;opacity:0}#cross.s1::before{opacity:.65}#cross.s2::before{opacity:1}#cross.s2::after{content:"";position:absolute;width:30px;height:30px;margin:-15px;border:2px solid #fff;border-radius:50%;clip-path:polygon(0 0,34% 0,50% 50%,66% 0,100% 0,100% 34%,50% 50%,100% 66%,100% 100%,66% 100%,50% 50%,34% 100%,0 100%,0 66%,50% 50%,0 34%)}#cross.hot::before{background:#ff5a2a}#cross.hot::after{border-color:#ff5a2a}
+#hit{left:50%;top:50%;width:34px;height:34px;margin:-17px;opacity:0;background:linear-gradient(45deg,transparent 47%,#fff 47% 53%,transparent 53%),linear-gradient(-45deg,transparent 47%,#fff 47% 53%,transparent 53%);clip-path:polygon(0 0,35% 0,35% 35%,65% 35%,65% 0,100% 0,100% 100%,65% 100%,65% 65%,35% 65%,35% 100%,0 100%)}#hit.on{opacity:1}#hit.k{filter:sepia(1) saturate(20) hue-rotate(-30deg);transform:scale(1.35)}
+#nums b{position:absolute;left:0;top:0;font:400 24px/1 var(--d);color:#fff}#nums .crit{color:#ffb02e;font-size:32px}
+#hurt{inset:0;opacity:0;background:radial-gradient(ellipse,transparent 48%,rgba(190,30,12,.72))}
+#mk{left:0;top:0;width:22px;height:22px;margin:-22px -11px;background:var(--org);border:3px solid #fff;border-radius:50% 50% 50% 0;rotate:-45deg}
+#boss{left:50%;top:22px;transform:translateX(-50%);width:min(460px,40vw);text-align:center}#bn{font:400 24px var(--d)}#boss u{display:block;height:11px;background:rgba(6,30,34,.65)}#boss i{display:block;height:100%;background:#c2271d}
+#done{left:0;right:0;top:36%;text-align:center;background:var(--org);padding:18px;opacity:0;transform:scaleY(0);transition:.3s;text-shadow:none}#done.on{opacity:1;transform:none}#done b{display:block;font:400 48px/1.1 var(--d)}
+#help{right:max(20px,env(safe-area-inset-right));top:46%;background:rgba(10,51,57,.88);padding:12px 16px;font-size:15px;opacity:0;transition:opacity .5s;text-shadow:none}#help.on{opacity:1}#help li{display:grid;grid-template-columns:7em auto;gap:8px}
+#end,#fade{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .7s;background:var(--deep);display:grid;place-content:center;text-align:center;font:400 32px var(--d)}#end{background:rgba(10,51,57,.93)}#end.on,#fade.on{opacity:1}#end b{font:400 clamp(34px,6vw,64px)/1.15 var(--d)}#end p{font:500 18px "IBM Plex Sans KR",sans-serif;margin-top:12px}
+@media (max-width:900px),(max-height:520px){#nav{width:128px}#mini{width:128px;height:128px}#nav div{font-size:13px;flex-wrap:wrap;gap:0 8px;margin-top:4px}#goal{top:206px;max-width:190px;font-size:14px}#gt{font-size:19px}#won{font-size:23px}#gi{width:112px;height:44px}#arm p{font-size:28px}#sms{top:104px;font-size:15px;padding:10px 12px}#toast{font-size:14px;top:20%}}
+@media (max-height:520px){#goal{left:calc(max(18px,env(safe-area-inset-left)) + 142px);top:18px}#help{top:30%}}
+.touch #arm{bottom:auto;top:96px;right:max(20px,env(safe-area-inset-right))}.touch #prompt{bottom:64px}.touch #sms{top:auto;bottom:30%;right:auto;left:50%;transform:translate(-50%,20px);opacity:0}.touch #sms.on{transform:translateX(-50%);opacity:1}.touch #life{left:max(22px,env(safe-area-inset-left));bottom:calc(max(26px,env(safe-area-inset-bottom)) + 146px);transform:none;width:132px}.touch #help{right:auto;left:50%;top:26%;transform:translateX(-50%);width:min(330px,86vw)}
+#net{left:max(18px,env(safe-area-inset-left));top:392px;width:200px;background:rgba(10,51,57,.72);padding:7px 11px 8px;font-size:15px}#net p{display:flex;justify-content:space-between;font-weight:700}#net p::before{content:"";width:9px;height:9px;border-radius:50%;background:#7fd08a;margin:7px 7px 0 0}#net p span:first-child{flex:1}#net.off p::before{background:#ff7a2e}#net ol{list-style:none;margin:3px 0 0;padding:0}#net li{display:flex;justify-content:space-between;gap:8px}#net li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#net .me{color:#ffc9a8}
+.tag{position:absolute;left:0;top:0;text-align:center;font-weight:700;font-size:15px;white-space:nowrap}.tag u{display:block;width:62px;height:5px;margin:2px auto 0;background:rgba(6,30,34,.65)}.tag i{display:block;height:100%;background:#e4572a}.tag em{display:block;font-style:normal;background:var(--sail);color:var(--ink);padding:4px 11px;border-radius:11px 11px 11px 2px;margin-bottom:5px;text-shadow:none}
+#say{left:50%;bottom:132px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:5px;pointer-events:auto;z-index:15}#say button{min-height:44px;padding:0 14px;background:var(--sail);color:var(--ink);font-weight:700;text-align:left}#say button:hover{background:#ffd9a8}
+@media (max-width:900px),(max-height:520px){#net{width:128px;top:296px;font-size:13px;padding:5px 8px}#net li:nth-child(n+4){display:none}}@media (max-height:520px){#net{top:104px;left:calc(max(18px,env(safe-area-inset-left)) + 142px)}}
+</style>
+<div id="hud" hidden>
+  <div id="hurt"></div><div id="tags"></div><div id="nums"></div><div id="net" hidden><p><span id="ns"></span><span id="nc"></span></p><ol></ol></div><div id="say" hidden></div><div id="mk" hidden></div>
+  <div id="nav"><canvas id="mini" width="400" height="400" aria-label="주변 지도"></canvas><div><span id="zone"></span><span id="clock"></span></div></div>
+  <div id="goal" hidden><div id="gt"></div><div id="gs"></div><div id="gc"></div></div>
+  <div id="stat"><div id="won"></div><div id="alert"><div id="heat"></div><span id="ht">경계 없음</span></div></div>
+  <div id="boss" hidden><span id="bn"></span><u><i></i></u></div>
+  <div id="life"><div id="ar" hidden><i></i></div><div id="hp"><i></i></div><div id="stm"><i></i></div></div>
+  <div id="arm"><img id="gi" alt="" hidden><span id="gn"></span><p><span id="am"></span><span id="rs"></span></p></div>
+  <ul id="toast"></ul><div id="sms"><b></b><p></p></div><div id="prompt"></div><div id="cross"></div><div id="hit"></div><div id="done"><b></b><span></span></div><ul id="help"></ul>
+</div>
+<div id="end"><b></b><p></p></div><div id="fade"></div>
+
+<style>
+#pad{position:fixed;inset:0;z-index:12;pointer-events:none}#pad>*{position:absolute;pointer-events:auto;touch-action:none}
+#look{right:0;top:0;bottom:0;width:58%}
+#stick{left:max(22px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(10,51,57,.42);border:3px solid rgba(255,255,255,.55)}#stick i{position:absolute;inset:34px;border-radius:50%;background:var(--sail)}
+#pad button{width:62px;height:62px;border-radius:50%;background:rgba(10,51,57,.72);border:2px solid rgba(255,255,255,.65);font-weight:700;font-size:14px;padding:0}#pad .dn{background:var(--teal)}#pad .lit{background:var(--org)}
+#pad .fire{width:88px;height:88px;right:26px;bottom:78px;background:rgba(217,91,26,.9);font-size:17px}#pad .aim{right:124px;bottom:58px}#pad .jump{right:42px;bottom:10px;height:56px;width:56px}#pad .use{right:112px;bottom:130px}#pad .swap{right:30px;bottom:178px}#pad .reload{right:186px;bottom:84px;width:52px;height:52px;font-size:13px}#pad .menu{right:max(20px,env(safe-area-inset-right));top:176px;width:52px;height:44px;border-radius:6px}
+#pad .talk{right:max(20px,env(safe-area-inset-right));top:228px;width:52px;height:44px;border-radius:6px}@media (max-height:520px){#pad .talk{top:14px;right:calc(50% - 62px)}}
+#modal{position:fixed;inset:0;z-index:40;background:rgba(10,51,57,.62);display:grid;place-items:center;padding:14px;overflow:auto}
+.sheet{background:#fff;color:var(--ink);width:min(940px,100%);max-height:calc(100dvh - 28px);overflow:auto;touch-action:pan-y}
+.sheet header{display:flex;align-items:center;gap:16px;background:var(--teal);color:#fff;padding:12px 12px 12px 22px;position:sticky;top:0;z-index:1}.sheet h2{font:400 34px/1.1 var(--d);flex:1}.sheet header em{font:400 24px var(--d);color:#ffd9a8}.sheet .x{min-height:44px;padding:0 18px;background:var(--sail);color:var(--ink);font-weight:700}
+.sheet h3{font:400 26px/1.2 var(--d)}
+.cols{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr)}.cols ul{background:#e6eeee}.cols li button{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:10px;width:100%;min-height:70px;text-align:left;background:none;padding:6px 14px}.cols li button:hover{background:#d5e3e3}.cols li button.on{background:var(--teal);color:#fff}.cols li img{width:96px;height:48px;object-fit:contain}.cols li b{display:block;line-height:1.2}.cols small{font-size:14px}
+.cols section{padding:18px 26px 24px}.cols section>img{width:100%;height:190px;object-fit:contain;background:#eef1ec}.cols section h3{margin-top:14px;font-size:32px}.sb{display:grid;grid-template-columns:4.5em 1fr;align-items:center;margin-top:9px}.sb i{height:9px;background:#dde5e4}.sb b{display:block;height:100%;background:var(--teal)}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.act button{min-height:54px;padding:6px 20px;background:var(--org);color:#fff;font-weight:700;flex:1 1 170px}.act .sell{background:var(--ink)}.act .ammo{background:var(--teal)}.act small{display:block;font-weight:400}.act button:disabled{background:#a9b5b5;cursor:not-allowed}.lack{display:block;margin-top:8px;color:#a8380f}
+.vest{display:block;width:44px;height:48px;margin:auto;background:#39503a;clip-path:polygon(18% 0,36% 0,50% 18%,64% 0,82% 0,100% 30%,92% 100%,8% 100%,0 30%)}.vest.big{width:150px;height:170px;margin:10px auto}
+.menu{max-width:560px}.menu h3{padding:18px 22px 0}.menu p{padding:6px 22px}.rows{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px}.rows button{flex:1 1 130px;min-height:50px;background:#e6eeee;font-weight:700}.rows button:hover{background:#cfe0e0}.rows .on{background:var(--teal);color:#fff}
+.mapv{width:auto;max-width:min(94vw,760px)}.mapv canvas{display:block;max-width:100%;max-height:calc(100dvh - 160px);margin:auto}.leg{padding:10px 18px}.leg b{display:inline-block;width:25px;text-align:center;border-radius:50%;background:var(--teal);color:#fff;font-size:14px;margin:0 3px 0 9px}
+@media (max-height:520px){#pad .menu{top:14px;right:50%}}
+@media (max-width:680px){.cols{grid-template-columns:1fr}.cols ul{display:flex;overflow-x:auto;touch-action:pan-x}.cols li{flex:none;width:150px}.cols li button{grid-template-columns:1fr;gap:2px;justify-items:center;text-align:center;padding:8px}.cols section>img{height:120px}.sheet h2{font-size:25px}.sheet header em{font-size:18px}.sheet header{gap:8px;padding-left:14px}}
+</style>
+<div id="pad" hidden><div id="look"></div><div id="stick"><i></i></div><button data-b="fire" class="fire">공격</button><button data-b="aim" class="aim">조준</button><button data-b="jump" class="jump">점프</button><button data-b="use" class="use">행동</button><button data-b="swap" class="swap">무기</button><button data-b="reload" class="reload">장전</button><button data-b="menu" class="menu">메뉴</button><button data-b="talk" class="talk" hidden>인사</button></div>
+<div id="modal" role="dialog" aria-modal="true" hidden></div>
+<noscript>이 게임을 하려면 자바스크립트를 켜야 합니다.</noscript>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
